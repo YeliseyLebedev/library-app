@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Личный кабинет</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f4f4f4; }
+        h1, h2 { color: #333; }
+        table { width: 100%; border-collapse: collapse; background: white; margin-bottom: 30px; }
+        th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
+        th { background: #007bff; color: white; }
+        .btn { display: inline-block; padding: 8px 16px; background: #007bff; color: white; text-decoration: none; border-radius: 4px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <h1>👤 Личный кабинет: {{ .username }}</h1>
+    <a href="/" class="btn">← В каталог</a>
+
+    <h2>📖 Мои выдачи</h2>
+    <table>
+        <thead><tr><th>Книга</th><th>Дата выдачи</th><th>План возврата</th><th>Факт возврата</th></tr></thead>
+        <tbody>
+            {{ range .loans }}
+            <tr>
+                <td>{{ .BookCopy.Book.Title }}</td>
+                <td>{{ .IssueDate.Format "2006-01-02" }}</td>
+                <td>{{ .PlanReturn.Format "2006-01-02" }}</td>
+                <td>{{ if .ActualReturn }}{{ .ActualReturn.Format "2006-01-02" }}{{ else }}—{{ end }}</td>
+            </tr>
+            {{ else }}
+            <tr><td colspan="4">Нет выдач</td></tr>
+            {{ end }}
+        </tbody>
+    </table>
+
+    <h2>📌 Мои брони</h2>
+    <table>
+        <thead><tr><th>Книга</th><th>Дата брони</th><th>Действует до</th><th>Статус</th></tr></thead>
+        <tbody>
+            {{ range .reservations }}
+            <tr>
+                <td>{{ .Book.Title }}</td>
+                <td>{{ .ReservationDate.Format "2006-01-02" }}</td>
+                <td>{{ .ExpiryDate.Format "2006-01-02" }}</td>
+                <td>{{ .Status }}</td>
+            </tr>
+            {{ else }}
+            <tr><td colspan="4">Нет броней</td></tr>
+            {{ end }}
+        </tbody>
+    </table>
+
+    <h2>💰 Мои штрафы</h2>
+    <table>
+        <thead><tr><th>Сумма</th><th>Причина</th><th>Оплачен</th><th>Дата</th></tr></thead>
+        <tbody>
+            {{ range .fines }}
+            <tr>
+                <td>{{ .Amount }}</td>
+                <td>{{ .Reason }}</td>
+                <td>{{ if .IsPaid }}Да{{ else }}Нет{{ end }}</td>
+                <td>{{ .IssueDate.Format "2006-01-02" }}</td>
+            </tr>
+            {{ else }}
+            <tr><td colspan="4">Нет штрафов</td></tr>
+            {{ end }}
+        </tbody>
+    </table>
+</body>
+</html>

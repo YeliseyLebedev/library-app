@@ -35,11 +35,16 @@ func main() {
 	authHandler := &AuthHandler{DB: db}
 	loanHandler := &LoanHandler{DB: db}
 	exportHandler := &ExportHandler{DB: db}
+	readerHandler := &ReaderHandler{DB: db}
+	registerHandler := &RegisterHandler{DB: db}
 
 	r.GET("/", bookHandler.GetBooks)
 	r.GET("/login", authHandler.ShowLogin)
 	r.POST("/login", authHandler.Login)
 	r.GET("/logout", authHandler.Logout)
+
+	r.GET("/register", registerHandler.ShowRegister)
+	r.POST("/register", registerHandler.Register)
 
 	r.GET("/issue", RequireRole("librarian", "admin"), loanHandler.ShowIssuePage)
 	r.POST("/issue", RequireRole("librarian", "admin"), loanHandler.IssueBook)
@@ -49,6 +54,8 @@ func main() {
 
 	r.GET("/export/json", exportHandler.ExportJSON)
 	r.GET("/export/csv", exportHandler.ExportCSV)
+
+	r.GET("/cabinet", RequireRole("reader", "admin", "librarian"), readerHandler.ShowCabinet)
 
 	fmt.Println("Сервер запущен на http://localhost:8080")
 	r.Run(":8080")

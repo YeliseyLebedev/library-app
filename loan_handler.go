@@ -2,6 +2,7 @@ package main
 
 import (
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -45,21 +46,48 @@ func (h *LoanHandler) IssueBook(c *gin.Context) {
 }
 
 func (h *LoanHandler) ShowReservePage(c *gin.Context) {
+	session, _ := store.Get(c.Request, "session")
+	role, _ := session.Values["role"].(string)
+	userID, _ := session.Values["user_id"].(uint)
+
 	var books []Book
 	h.DB.Preload("Authors").Find(&books)
 
 	var readers []Reader
-	h.DB.Find(&readers)
+	if role == "reader" {
+		var user User
+		h.DB.First(&user, userID)
+		if user.ReaderID != nil {
+			h.DB.Where("id = ?", *user.ReaderID).Find(&readers)
+		}
+	} else {
+		h.DB.Find(&readers)
+	}
 
 	c.HTML(http.StatusOK, "reserve.html", gin.H{
-		"books":   books,
-		"readers": readers,
+		"books":    books,
+		"readers":  readers,
+		"isReader": role == "reader",
 	})
 }
 
 func (h *LoanHandler) ReserveBook(c *gin.Context) {
+	session, _ := store.Get(c.Request, "session")
+	role, _ := session.Values["role"].(string)
+	userID, _ := session.Values["user_id"].(uint)
+
+	var readerID string
+	if role == "reader" {
+		var user User
+		h.DB.First(&user, userID)
+		if user.ReaderID != nil {
+			readerID = strconv.FormatUint(uint64(*user.ReaderID), 10)
+		}
+	} else {
+		readerID = c.PostForm("reader_id")
+	}
+
 	bookID := c.PostForm("book_id")
-	readerID := c.PostForm("reader_id")
 
 	now := time.Now()
 	res := Reservation{
@@ -71,7 +99,7 @@ func (h *LoanHandler) ReserveBook(c *gin.Context) {
 	}
 	h.DB.Create(&res)
 
-	c.Redirect(http.StatusFound, "/reserve")
+	c.Redirect(http.StatusFound, "/cabinet")
 }
 
 func parseUint(s string) uint {

@@ -23,12 +23,14 @@
             {{ end }}
         </select>
 
+        {{ if not .isReader }}
         <label>Читатель:</label>
         <select name="reader_id" required>
             {{ range .readers }}
                 <option value="{{ .ID }}">{{ .FullName }}</option>
             {{ end }}
         </select>
+        {{ end }}
 
         <button type="submit">Забронировать</button>
     </form>
