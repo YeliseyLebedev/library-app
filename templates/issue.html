@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Выдача книги</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f4f4f4; }
+        h1 { color: #333; }
+        form { background: white; padding: 20px; border-radius: 8px; max-width: 500px; }
+        label { display: block; margin: 10px 0 5px; }
+        select, button { width: 100%; padding: 8px; margin-bottom: 15px; }
+        button { background: #28a745; color: white; border: none; cursor: pointer; }
+        button:hover { background: #218838; }
+    </style>
+</head>
+<body>
+    <h1>📖 Выдача книги</h1>
+    <form method="POST" action="/issue">
+        <label>Читатель:</label>
+        <select name="reader_id" required>
+            {{ range .readers }}
+                <option value="{{ .ID }}">{{ .FullName }} ({{ .Passport }})</option>
+            {{ end }}
+        </select>
+
+        <label>Экземпляр книги:</label>
+        <select name="copy_id" required>
+            {{ range .copies }}
+                <option value="{{ .ID }}">{{ .Book.Title }} ({{ .Condition }})</option>
+            {{ end }}
+        </select>
+
+        <button type="submit">Выдать</button>
+    </form>
+    <p><a href="/">← Назад в каталог</a></p>
+</body>
+</html>

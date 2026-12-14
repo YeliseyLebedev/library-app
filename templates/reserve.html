@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Бронирование книги</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f4f4f4; }
+        h1 { color: #333; }
+        form { background: white; padding: 20px; border-radius: 8px; max-width: 500px; }
+        label { display: block; margin: 10px 0 5px; }
+        select, button { width: 100%; padding: 8px; margin-bottom: 15px; }
+        button { background: #ffc107; color: #333; border: none; cursor: pointer; }
+        button:hover { background: #e0a800; }
+    </style>
+</head>
+<body>
+    <h1>📌 Бронирование книги</h1>
+    <form method="POST" action="/reserve">
+        <label>Книга:</label>
+        <select name="book_id" required>
+            {{ range .books }}
+                <option value="{{ .ID }}">{{ .Title }}</option>
+            {{ end }}
+        </select>
+
+        <label>Читатель:</label>
+        <select name="reader_id" required>
+            {{ range .readers }}
+                <option value="{{ .ID }}">{{ .FullName }}</option>
+            {{ end }}
+        </select>
+
+        <button type="submit">Забронировать</button>
+    </form>
+    <p><a href="/">← Назад в каталог</a></p>
+</body>
+</html>
